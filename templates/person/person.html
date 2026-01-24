@@ -1,0 +1,5 @@
+<div id="{{ person_data.id }}" class="person-row">
+    <div class="person-firstname">{{ person_data.firstname }}</div>
+    <div class="person-lastname">{{ person_data.lastname }}</div>
+    <button class="btn btn-edit" data-on-click="@get('/person/{{ person_data.id }}/edit')">Edit</button>
+</div>

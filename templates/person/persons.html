@@ -1,0 +1,27 @@
+<div id="content">
+    <h2>Persons</h2>
+    <div style="margin: 8px 0 12px 0;">
+        <button class="btn" data-on-click="@get('/person/add')">Add</button>
+    </div>
+    <div class="persons-grid">
+        {% for person_data in persons.persons %}
+            {% match edit_person_id %}
+            {% when Some with (eid) %}
+                {% if eid == &person_data.id %}
+                    {% include "person/person_edit.html" %}
+                {% else %}
+                    {% include "person/person.html" %}
+                {% endif %}
+            {% when None %}
+                {% include "person/person.html" %}
+            {% endmatch %}
+        {% endfor %}
+        {% match new_person %}
+        {% when Some with (np) %}
+            {# Reuse the standard edit template for the new person row #}
+            {% let person_data = np %}
+            {% include "person/person_edit.html" %}
+        {% when None %}
+        {% endmatch %}
+    </div>
+</div>

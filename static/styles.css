@@ -1,0 +1,62 @@
+:root { color-scheme: light dark; }
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+    line-height: 1.5;
+}
+.wrapper { max-width: 1000px; margin: 0 auto; padding: 12px; }
+.header, nav, main {
+    border: 2px solid #888;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px 0;
+    background: var(--panel-bg, #fff);
+}
+.header h1 { margin: 0; font-size: 1.5rem; }
+nav a {
+    margin-right: 12px;
+    text-decoration: none;
+    color: inherit;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    display: inline-block;
+}
+nav a:hover { background: rgba(0,0,0,0.05); border-color: #bbb; }
+nav a.active { font-weight: 600; text-decoration: underline; }
+
+/* Persons list grid */
+.persons-grid {
+    display: grid;
+    gap: 8px;
+}
+
+.person-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto; /* first name | last name | edit */
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: var(--row-bg, rgba(0,0,0,0.02));
+}
+
+.person-firstname,
+.person-lastname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Buttons */
+.btn {
+    border: 1px solid #ccc;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+    border-radius: 6px;
+    background: #f7f7f7;
+}
+.btn:hover { background: #eee; }
+.btn:active { background: #e6e6e6; }
+.btn-edit { justify-self: end; }
+
+@media (max-width: 520px) {
+    .person-row { grid-template-columns: 1fr auto; row-gap: 6px; }
+    .person-lastname { grid-column: 1 / 2; }
+}

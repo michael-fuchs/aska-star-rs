@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:data-bind="http://www.w3.org/1999/xhtml">
+<head>
+    <title>Datastar with Rust, Axum-SDK and Askama</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script
+            type="module"
+            src="https://cdn.jsdelivr.net/gh/starfederation/datastar@main/bundles/datastar.js"
+    ></script>
+</head>
+<body>
+<div class="wrapper">
+    <div class="header">
+        <h1>Datastar with Rust, Axum-SDK and Askama</h1>
+    </div>
+    <nav id="nav">
+        <a class="active" href="#" data-on-click="@get('/person/persons')">Persons</a>
+        <a href="#" data-on-click="@get('/image')">Image</a>
+        <a href="#" data-on-click="@get('/hal')">HAL</a>
+    </nav>
+    <main>
+        <div>
+            {% include "person/persons.html" %}
+        </div>
+    </main>
+</div>
+</body>
