@@ -1,11 +1,11 @@
+use crate::{AppState, TAB_SIGNAL};
 use askama::Template;
-use axum::{Router, extract::Path, routing::{get, patch}, response::IntoResponse};
+use axum::{extract::Path, response::IntoResponse, routing::{get, patch}, Router};
 use datastar::axum::ReadSignals;
+use ds_askama::sse::{sse_stream_events, SseEvent};
 use serde::{Deserialize, Serialize};
 use tower_sessions::Session;
 use uuid::Uuid;
-
-use crate::{sse_stream_id, AppState};
 
 // Data model: a list of details per person; each detail has its own UUID, property and value
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -119,15 +119,23 @@ pub fn router() -> Router<AppState> {
 
 async fn details_list(Path(person_id): Path<String>, session: Session) -> impl IntoResponse {
     let details = load_details(&session, &person_id).await;
-    let tpl = DetailsListTemplate { person_id, details, new_detail: None };
-    sse_stream_id("content".to_string(), tpl.render().unwrap())
+    let template = DetailsListTemplate { person_id, details, new_detail: None };
+    let events = vec!(
+        SseEvent::element("persons".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events);
 }
 
 async fn detail_add(Path(person_id): Path<String>, session: Session) -> impl IntoResponse {
     let details = load_details(&session, &person_id).await;
     let new_detail = PersonDetail { id: Uuid::new_v4().to_string(), property: String::new(), value: String::new() };
-    let tpl = DetailsListTemplate { person_id, details, new_detail: Some(new_detail) };
-    sse_stream_id("content".to_string(), tpl.render().unwrap())
+    let template = DetailsListTemplate { person_id, details, new_detail: Some(new_detail) };
+    let events = vec!(
+        SseEvent::element("persons".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events);
 }
 
 async fn detail_edit(Path((person_id, detail_id)): Path<(String, String)>, session: Session) -> impl IntoResponse {
@@ -138,8 +146,12 @@ async fn detail_edit(Path((person_id, detail_id)): Path<(String, String)>, sessi
     } else {
         PersonDetail { id: detail_id, property: String::new(), value: String::new() }
     };
-    let edit_tpl = DetailEditTemplate { person_id: person_id.clone(), detail };
-    sse_stream_id("person-details-".to_string() + &person_id, edit_tpl.render().unwrap())
+    let template = DetailEditTemplate { person_id: person_id.clone(), detail };
+    let events = vec!(
+        SseEvent::element("persons".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events);
 }
 
 async fn detail_save(
@@ -161,20 +173,32 @@ async fn detail_save(
 
     save_details(&session, &person_id, &details).await;
 
-    let tpl = DetailsListTemplate { person_id: person_id.clone(), details, new_detail: None };
-    sse_stream_id("content".to_string(), tpl.render().unwrap())
+    let template = DetailsListTemplate { person_id: person_id.clone(), details, new_detail: None };
+    let events = vec!(
+        SseEvent::element("persons".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events);
 }
 
 async fn detail_cancel(Path((person_id, _detail_id)): Path<(String, String)>, session: Session) -> impl IntoResponse {
     let details = load_details(&session, &person_id).await;
-    let tpl = DetailsListTemplate { person_id: person_id.clone(), details, new_detail: None };
-    sse_stream_id("content".to_string(), tpl.render().unwrap())
+    let template = DetailsListTemplate { person_id: person_id.clone(), details, new_detail: None };
+    let events = vec!(
+        SseEvent::element("persons".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events);
 }
 
 async fn detail_delete(Path((person_id, detail_id)): Path<(String, String)>, session: Session) -> impl IntoResponse {
     let mut details = load_details(&session, &person_id).await;
     details.details.retain(|d| d.id != detail_id);
     save_details(&session, &person_id, &details).await;
-    let tpl = DetailsListTemplate { person_id: person_id.clone(), details, new_detail: None };
-    sse_stream_id("content".to_string(), tpl.render().unwrap())
+    let template = DetailsListTemplate { person_id: person_id.clone(), details, new_detail: None };
+    let events = vec!(
+        SseEvent::element("persons".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events);
 }

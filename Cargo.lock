@@ -253,24 +253,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 
 [[package]]
-name = "data-star-fun"
-version = "0.1.0"
-dependencies = [
- "askama",
- "async-stream",
- "axum",
- "axum-extra",
- "base64",
- "datastar",
- "serde",
- "serde_json",
- "tokio",
- "tower-http",
- "tower-sessions",
- "uuid",
-]
-
-[[package]]
 name = "datastar"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -290,6 +272,35 @@ checksum = "ececcb659e7ba858fb4f10388c250a7252eb0a27373f1a72b8748afdd248e587"
 dependencies = [
  "powerfmt",
  "serde_core",
+]
+
+[[package]]
+name = "ds-askama"
+version = "0.1.0"
+dependencies = [
+ "askama",
+ "async-stream",
+ "axum",
+ "datastar",
+]
+
+[[package]]
+name = "ds-fun"
+version = "0.1.0"
+dependencies = [
+ "askama",
+ "async-stream",
+ "axum",
+ "axum-extra",
+ "base64",
+ "datastar",
+ "ds-askama",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower-http",
+ "tower-sessions",
+ "uuid",
 ]
 
 [[package]]

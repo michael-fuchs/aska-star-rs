@@ -12,8 +12,11 @@ use axum::extract::Path;
 use datastar::axum::ReadSignals;
 use serde::{Deserialize, Serialize};
 use tower_sessions::Session;
-use crate::{home, sse_stream, sse_stream_id, AppState};
+use axum::http::HeaderMap;
+use crate::{AppState, TAB_SIGNAL, HomeTemplate, Tab, is_datastar};
 use crate::person_details;
+use ds_askama::attributes::DatastarTemplate;
+use ds_askama::sse::{SseEvent, sse_stream_events};
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -72,6 +75,8 @@ pub struct PersonsTemplate {
     edit_person_id: Option<String>,
 }
 
+impl DatastarTemplate for PersonsTemplate {}
+
 #[derive(Template)]
 #[template(path = "person/person.html")]
 struct PersonTemplate {
@@ -106,10 +111,19 @@ pub struct PersonSignals {
     pub lastname: String,
 }
 
-async fn persons(session: Session) -> impl IntoResponse {
+pub async fn persons(headers: HeaderMap, session: Session) -> impl IntoResponse {
     let persons = load_persons(&session).await;
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
-    sse_stream_id("content".to_string(), template.render().unwrap())
+
+    if is_datastar(&headers) {
+        let events = vec!(
+            SseEvent::element("content".to_string(), template.render().unwrap()),
+            SseEvent::signal(TAB_SIGNAL.signal(Tab::Persons))
+        );
+        sse_stream_events(events).into_response()
+    } else {
+        HomeTemplate { tab: Tab::Persons, content: template }.into_response()
+    }
 }
 
 async fn person_edit(Path(id): Path<String>, session: Session) -> impl IntoResponse {
@@ -119,7 +133,11 @@ async fn person_edit(Path(id): Path<String>, session: Session) -> impl IntoRespo
     // Always re-render the full list; optionally indicate which id is being edited
     let editing = if find_person(&persons, &id).is_some() { Some(id) } else { None };
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: editing };
-    sse_stream_id("content".to_string(), template.render().unwrap())
+    let events = vec!(
+        SseEvent::element("content".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events)
 }
 
 async fn person_save(
@@ -156,7 +174,11 @@ async fn person_save(
 
     // Re-render full list
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
-    sse_stream_id("content".to_string(), template.render().unwrap())
+    let events = vec!(
+        SseEvent::element("content".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events)
 }
 
 async fn person_cancel(
@@ -167,7 +189,11 @@ async fn person_cancel(
 
     let persons = load_persons(&session).await;
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
-    sse_stream_id("content".to_string(), template.render().unwrap())
+    let events = vec!(
+        SseEvent::element("content".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events)
 }
 
 // -- Add new person flow --
@@ -181,7 +207,11 @@ async fn person_add(session: Session) -> impl IntoResponse {
 
     // Re-render the persons list with a blank edit row at the bottom
     let template = PersonsTemplate { persons, new_person: Some(new_person), edit_person_id: None };
-    sse_stream_id("content".to_string(), template.render().unwrap())
+    let events = vec!(
+        SseEvent::element("content".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+    );
+    sse_stream_events(events)
 }
 
 // Note: No separate create/cancel_new handlers are needed. The standard

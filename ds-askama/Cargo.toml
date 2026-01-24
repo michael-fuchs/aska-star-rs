@@ -1,0 +1,10 @@
+[package]
+name = "ds-askama"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+askama = "0.14.0"
+async-stream = "0.3.6"
+axum = "0.8.6"
+datastar = { version = "0.3.1", features = ["axum"]}

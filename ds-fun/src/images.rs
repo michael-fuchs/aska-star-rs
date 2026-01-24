@@ -1,3 +1,4 @@
+use askama::Template;
 use std::convert::Infallible;
 
 use async_stream::stream;
@@ -7,6 +8,28 @@ use datastar::prelude::*;
 use datastar::axum::ReadSignals;
 use serde::{Deserialize, Serialize};
 use tower_sessions::Session;
+use ds_askama::sse::{sse_stream_events, SseEvent};
+use crate::{TAB_SIGNAL, HomeTemplate, Tab, is_datastar};
+
+#[derive(Template)]
+#[template(path = "image/image.html")]
+pub struct ImageTabTemplate {}
+
+impl ds_askama::attributes::DatastarTemplate for ImageTabTemplate {}
+
+pub async fn image_tab(headers: HeaderMap, _session: Session) -> impl IntoResponse {
+    let template = ImageTabTemplate {};
+
+    if is_datastar(&headers) {
+        let events = vec!(
+            SseEvent::element("content".to_string(), template.render().unwrap()),
+            SseEvent::signal(TAB_SIGNAL.signal(Tab::Image))
+        );
+        sse_stream_events(events).into_response()
+    } else {
+        HomeTemplate { tab: Tab::Image, content: template }.into_response()
+    }
+}
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct ImageSignals {
