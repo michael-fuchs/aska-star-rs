@@ -38,29 +38,29 @@ impl PersonData {
     }
 }
 
-pub fn some_persons() -> Persons {
-    Persons { persons: vec!(PersonData::new("John".to_string(), "Doe".to_string()),
-                            PersonData::new("Kurt".to_string(), "Eller".to_string())) }
+pub fn some_persons() -> Vec<PersonData> {
+    vec!(PersonData::new("John".to_string(), "Doe".to_string()),
+         PersonData::new("Kurt".to_string(), "Eller".to_string()))
 }
 
 //
 // Helper functions: session access and person lookup
 //
 
-async fn load_persons(session: &Session) -> Persons {
+async fn load_persons(session: &Session) -> Vec<PersonData> {
     session
-        .get::<Persons>("persons")
+        .get::<Vec<PersonData>>("persons")
         .await
         .unwrap_or(Some(some_persons()))
         .unwrap_or_else(|| some_persons())
 }
 
-fn find_person<'a>(persons: &'a Persons, id: &str) -> Option<&'a PersonData> {
-    persons.persons.iter().find(|p| p.id == id)
+fn find_person<'a>(persons: &'a Vec<PersonData>, id: &str) -> Option<&'a PersonData> {
+    persons.iter().find(|p| p.id == id)
 }
 
-fn find_person_mut<'a>(persons: &'a mut Persons, id: &str) -> Option<&'a mut PersonData> {
-    persons.persons.iter_mut().find(|p| p.id == id)
+fn find_person_mut<'a>(persons: &'a mut Vec<PersonData>, id: &str) -> Option<&'a mut PersonData> {
+    persons.iter_mut().find(|p| p.id == id)
 }
 
 //
@@ -70,8 +70,8 @@ fn find_person_mut<'a>(persons: &'a mut Persons, id: &str) -> Option<&'a mut Per
 #[derive(Template)]
 #[template(path = "person/persons.html")]
 pub struct PersonsTemplate {
-    persons: Persons,
-    new_person: Option<PersonData>,
+    persons: Vec<PersonTemplate>,
+    new_person: Option<PersonEditTemplate>,
     edit_person_id: Option<String>,
 }
 
@@ -80,14 +80,25 @@ impl DatastarTemplate for PersonsTemplate {}
 #[derive(Template)]
 #[template(path = "person/person.html")]
 struct PersonTemplate {
+    id: String,
     person_data: PersonData,
 }
-
+impl From<PersonData> for PersonTemplate {
+    fn from(p: PersonData) -> Self {
+        Self { id: p.id.clone(), person_data: p }
+    }
+}
 
 #[derive(Template)]
 #[template(path = "person/person_edit.html")]
 struct PersonEditTemplate {
+    id: String,
     person_data: PersonData,
+}
+impl From<PersonData> for PersonEditTemplate {
+    fn from(p: PersonData) -> Self {
+        Self { id: p.id.clone(), person_data: p }
+    }
 }
 
 //
@@ -113,6 +124,7 @@ pub struct PersonSignals {
 
 pub async fn persons(headers: HeaderMap, session: Session) -> impl IntoResponse {
     let persons = load_persons(&session).await;
+    let persons = persons.into_iter().map(|p| p.into()).collect();
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
 
     if is_datastar(&headers) {
@@ -132,6 +144,7 @@ async fn person_edit(Path(id): Path<String>, session: Session) -> impl IntoRespo
 
     // Always re-render the full list; optionally indicate which id is being edited
     let editing = if find_person(&persons, &id).is_some() { Some(id) } else { None };
+    let persons = persons.into_iter().map(|p| p.into()).collect();
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: editing };
     let events = vec!(
         SseEvent::element("content".to_string(), template.render().unwrap()),
@@ -166,13 +179,15 @@ async fn person_save(
     if !updated {
         // Treat as create: push a new person with the given id
         let new_person = PersonData { id: id.clone(), firstname, lastname };
-        persons.persons.push(new_person);
+        persons.push(new_person);
     }
 
     // Persist updated list (both edit and create cases)
     session.insert("persons", &persons).await.unwrap();
 
     // Re-render full list
+    let persons = persons.into_iter().map(|p| p.into()).collect();
+
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
     let events = vec!(
         SseEvent::element("content".to_string(), template.render().unwrap()),
@@ -188,6 +203,7 @@ async fn person_cancel(
     println!("person_cancel: id={}", id);
 
     let persons = load_persons(&session).await;
+    let persons = persons.into_iter().map(|p| p.into()).collect();
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
     let events = vec!(
         SseEvent::element("content".to_string(), template.render().unwrap()),
@@ -201,12 +217,13 @@ async fn person_cancel(
 async fn person_add(session: Session) -> impl IntoResponse {
     // Load current persons or defaults
     let persons = load_persons(&session).await;
+    let persons = persons.into_iter().map(|p| p.into()).collect();
 
     // Create a placeholder new person with a fresh UUID and empty names
     let new_person = PersonData { id: Uuid::new_v4().to_string(), firstname: String::new(), lastname: String::new() };
 
     // Re-render the persons list with a blank edit row at the bottom
-    let template = PersonsTemplate { persons, new_person: Some(new_person), edit_person_id: None };
+    let template = PersonsTemplate { persons, new_person: Some(new_person.into()), edit_person_id: None };
     let events = vec!(
         SseEvent::element("content".to_string(), template.render().unwrap()),
         SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
