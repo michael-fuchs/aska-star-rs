@@ -13,8 +13,10 @@ use axum::extract::{Path, State};
 use datastar::axum::ReadSignals;
 use serde::Deserialize;
 use axum::http::HeaderMap;
-use crate::{AppState, TAB_SIGNAL, HomeTemplate, Tab, is_datastar, PersonData};
-use crate::{person_details, repo};
+use crate::{AppState, PersonData, home::{
+    TAB_SIGNAL, Tab,
+}};
+use crate::repo;
 use ds_askama::attributes::DatastarTemplate;
 use ds_askama::sse::{SseEvent, sse_stream_events};
 use uuid::Uuid;
@@ -67,8 +69,6 @@ pub fn person_router() -> Router<AppState> {
         .route("/persons", get(persons))
         .route("/add", get(person_add))
         .route("/{id}/edit", get(person_edit))
-        // Nested details router for each person (placed below the edit route)
-        .nest("/{id}/details", person_details::router())
         .route("/{id}/cancel", get(person_cancel))
         .route("/{id}/save", patch(person_save))
 }
@@ -81,19 +81,16 @@ pub struct PersonSignals {
 
 pub async fn persons(headers: HeaderMap, State(state): State<AppState>) -> impl IntoResponse {
     info!("Handling persons request");
+
     let persons = state.persons.read().unwrap().clone();
     let persons = persons.into_iter().map(|p| p.into()).collect();
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
 
-    if is_datastar(&headers) {
-        let events = vec!(
-            SseEvent::element("content".to_string(), template.render().unwrap()),
-            SseEvent::signal(TAB_SIGNAL.signal(Tab::Persons))
-        );
-        sse_stream_events(events).into_response()
-    } else {
-        HomeTemplate { tab: Tab::Persons, content: template }.into_response()
-    }
+    let events = vec!(
+        SseEvent::element("content".to_string(), template.render().unwrap()),
+        SseEvent::signal(crate::home::TAB_SIGNAL.signal(crate::home::Tab::Persons))
+    );
+    sse_stream_events(events).into_response()
 }
 
 async fn person_edit(Path(id): Path<String>, State(state): State<AppState>) -> impl IntoResponse {
@@ -105,12 +102,12 @@ async fn person_edit(Path(id): Path<String>, State(state): State<AppState>) -> i
             let template = PersonEditTemplate { id: id.clone(), person_data: person_details.clone() };
             vec!(
                 SseEvent::element(template.id.clone(), template.render().unwrap()),
-                SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+                SseEvent::signal(crate::home::TAB_SIGNAL.signal(crate::home::Tab::Persons))
             )
         },
         None => {
             vec!(
-                SseEvent::signal(crate::ERROR_SIGNAL.signal("Not found"))
+                SseEvent::signal(crate::home::ERROR_SIGNAL.signal("Not found"))
             )
         }
     };
@@ -147,7 +144,7 @@ async fn person_save(
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
     let events = vec!(
         SseEvent::element("content".to_string(), template.render().unwrap()),
-        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+        SseEvent::signal(crate::home::TAB_SIGNAL.signal(crate::home::Tab::Persons))
     );
     sse_stream_events(events)
 }
@@ -164,7 +161,7 @@ async fn person_cancel(
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
     let events = vec!(
         SseEvent::element("content".to_string(), template.render().unwrap()),
-        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+        SseEvent::signal(crate::home::TAB_SIGNAL.signal(crate::home::Tab::Persons))
     );
     sse_stream_events(events)
 }
@@ -184,7 +181,7 @@ async fn person_add(State(state): State<AppState>) -> impl IntoResponse {
     let template = PersonsTemplate { persons, new_person: Some(new_person.into()), edit_person_id: None };
     let events = vec!(
         SseEvent::element("content".to_string(), template.render().unwrap()),
-        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+        SseEvent::signal(crate::home::TAB_SIGNAL.signal(crate::home::Tab::Persons))
     );
     sse_stream_events(events)
 }

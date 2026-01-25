@@ -2,8 +2,8 @@ use tracing::info;
 mod images;
 mod person;
 mod hal;
-mod person_details;
 mod repo;
+mod home;
 
 use axum::{
     http::HeaderMap,
@@ -43,10 +43,10 @@ async fn main() {
     let session_layer = SessionManagerLayer::new(store).with_name("dsf-session");
 
     let app = Router::new()
-        .route("/", get(home))
+        .route("/", get(home::home))
         .nest("/person", person::person_router())
-        .route("/images", post(images::images))
         .route("/images", get(image_tab))
+        .route("/images", post(images::images))
         .route("/image", get(images::image))
         .route("/hal", get(hal::hal))
         .nest_service("/static", ServeDir::new("static"))
@@ -68,49 +68,4 @@ pub struct AppState {
     pub persons: Arc<RwLock<Vec<PersonData>>>,
 }
 
-#[derive(Debug, Deserialize, Serialize, Clone, Copy, PartialEq)]
-pub enum Tab {
-    Persons,
-    Image,
-    HAL,
-}
-impl Display for Tab {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:?}", self)
-    }
-}
-
-pub const TAB_SIGNAL: SignalDef = SignalDef::new("tab");
-pub const ERROR_SIGNAL: SignalDef = SignalDef::new("error");
-
-#[derive(Template)]
-#[template(path = "home.html")]
-pub struct HomeTemplate<T: Template> {
-    pub tab: Tab,
-    pub content: T,
-}
-
-impl<T: Template> DatastarTemplate for HomeTemplate<T> {}
-
-impl<T: Template> IntoResponse for HomeTemplate<T> {
-    fn into_response(self) -> axum::response::Response {
-        match self.render() {
-            Ok(html) => axum::response::Html(html).into_response(),
-            Err(err) => (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to render template: {err}"),
-            )
-                .into_response(),
-        }
-    }
-}
-
-pub fn is_datastar(headers: &HeaderMap) -> bool {
-    headers.contains_key("datastar-request")
-}
-
-async fn home(headers: HeaderMap, state: axum::extract::State<AppState>) -> impl IntoResponse {
-    info!("Handling home request");
-    crate::person::persons(headers, state).await
-}
 

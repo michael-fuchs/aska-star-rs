@@ -1,5 +1,5 @@
 use tracing::info;
-use crate::{TAB_SIGNAL, HomeTemplate, Tab, is_datastar};
+use crate::home::{TAB_SIGNAL, Tab};
 use askama::Template;
 use axum::response::IntoResponse;
 use axum::http::HeaderMap;
@@ -15,15 +15,12 @@ impl ds_askama::attributes::DatastarTemplate for HalTemplate {}
 
 pub(crate) async fn hal(headers: HeaderMap, _session: Session) -> impl IntoResponse {
     info!("Handling hal request");
+
     let template = HalTemplate {  };
 
-    if is_datastar(&headers) {
-        let events = vec!(
-            SseEvent::element("content".to_string(), template.render().unwrap()),
-            SseEvent::signal(TAB_SIGNAL.signal(Tab::HAL))
-        );
-        sse_stream_events(events).into_response()
-    } else {
-        HomeTemplate { tab: Tab::HAL, content: template }.into_response()
-    }
+    let events = vec!(
+        SseEvent::element("content".to_string(), template.render().unwrap()),
+        SseEvent::signal(TAB_SIGNAL.signal(Tab::HAL))
+    );
+    sse_stream_events(events).into_response()
 }
