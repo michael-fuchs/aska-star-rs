@@ -1,16 +1,14 @@
 <div id="content">
     <div class="bg-light-blue dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-lg px-6 py-8 ring shadow-xl ring-gray-900/5 space-y-2">
-        <label>
-            <p>Pick an image</p>
-            <input type="file" data-bind="files" single/>
-        </label>
-        <button
-                style="border: 1px solid #ccc; padding: 0.5rem 1rem; cursor: pointer;"
-                data-on:click="$files.length && @post('/images')"
-                data-attr:aria-disabled="`${!$files.length}`"
-        >
-            Submit
-        </button>
+        <form method="post" enctype="multipart/form-data">
+            <label>
+                <p>Pick an image</p>
+                <input type="file" name="upload" single/>
+            </label>
+            <button data-on:click="@post('/images', {contentType: 'form'})">
+                Submit
+            </button>
+        </form>
     </div>
     <div id="images">
         {{ image | safe }}
