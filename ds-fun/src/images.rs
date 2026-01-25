@@ -1,3 +1,4 @@
+use tracing::info;
 use askama::Template;
 use std::convert::Infallible;
 
@@ -18,6 +19,7 @@ pub struct ImageTabTemplate {}
 impl ds_askama::attributes::DatastarTemplate for ImageTabTemplate {}
 
 pub async fn image_tab(headers: HeaderMap, _session: Session) -> impl IntoResponse {
+    info!("Handling image_tab request");
     let template = ImageTabTemplate {};
 
     if is_datastar(&headers) {
@@ -50,6 +52,7 @@ pub struct StoredImage {
 // Handlers
 //
 pub(crate) async fn images(session: Session, ReadSignals(images): ReadSignals<ImageSignals>) -> impl IntoResponse {
+    info!("Handling images upload request");
     // For demo, store only the first valid image into the session
     let stored: Option<StoredImage> = decode_file(&images).into_iter().next();
 
@@ -84,6 +87,7 @@ pub(crate) async fn images(session: Session, ReadSignals(images): ReadSignals<Im
 
 // GET /image — returns the last stored image from the session
 pub(crate) async fn image(session: Session) -> axum::response::Response {
+    info!("Handling image retrieval request");
     match session.get::<StoredImage>("last_image").await {
         Ok(Some(img)) => {
             let mut headers = HeaderMap::new();

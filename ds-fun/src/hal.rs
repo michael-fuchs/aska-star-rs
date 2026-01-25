@@ -1,3 +1,4 @@
+use tracing::info;
 use crate::{TAB_SIGNAL, HomeTemplate, Tab, is_datastar};
 use askama::Template;
 use axum::response::IntoResponse;
@@ -13,6 +14,7 @@ struct HalTemplate {  }
 impl ds_askama::attributes::DatastarTemplate for HalTemplate {}
 
 pub(crate) async fn hal(headers: HeaderMap, _session: Session) -> impl IntoResponse {
+    info!("Handling hal request");
     let template = HalTemplate {  };
 
     if is_datastar(&headers) {

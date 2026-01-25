@@ -1,3 +1,4 @@
+use tracing::info;
 use std::convert::Infallible;
 use std::fmt::Display;
 use async_stream::stream;
@@ -30,10 +31,20 @@ impl From<SseEvent> for Event {
     }
 }
 
+impl Display for SseEvent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            SseEvent::Signal(name, value) => write!(f, "Signal: {}={}", name, value),
+            SseEvent::Element(id, response) => write!(f, "Element: {}={}", id, response),
+        }
+    }
+}
+
 
 pub fn sse_stream_events(events: Vec<SseEvent>) -> impl IntoResponse {
     Sse::new(stream! {
         for event in events {
+            info!("Sending SSE event: {}", event);
             yield Ok::<_, Infallible>(event.into());
         }
     })

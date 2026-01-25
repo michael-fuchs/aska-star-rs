@@ -1,8 +1,8 @@
 <div id="{{ person_data.id }}" 
-     data-signals-firstname="'{{ person_data.firstname }}'"
-     data-signals-lastname="'{{ person_data.lastname }}'">
+     data-signals:firstname="'{{ person_data.firstname }}'"
+     data-signals:lastname="'{{ person_data.lastname }}'">
     <input type="text" name="firstname" data-bind="firstname"/>
     <input type="text" name="lastname" data-bind="lastname"/>
-    <button class="btn" data-on-click="@patch('/person/{{ person_data.id }}/save')">Submit</button>
-    <button class="btn" data-on-click="@get('/person/{{ person_data.id }}/cancel')">Cancel</button>
+    <button class="btn" data-on:click="@patch('/person/{{ person_data.id }}/save')">Submit</button>
+    <button class="btn" data-on:click="@get('/person/{{ person_data.id }}/cancel')">Cancel</button>
 </div>

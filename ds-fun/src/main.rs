@@ -1,3 +1,4 @@
+use tracing::info;
 mod images;
 mod person;
 mod hal;
@@ -21,6 +22,13 @@ use crate::images::image_tab;
 
 #[tokio::main]
 async fn main() {
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "ds_fun=debug,ds_askama=debug".into()),
+        )
+        .init();
+
     let state = AppState {};
 
     // Simple in-memory session store for demo purposes.
@@ -93,6 +101,7 @@ pub fn is_datastar(headers: &HeaderMap) -> bool {
 }
 
 async fn home(headers: HeaderMap, session: Session) -> impl IntoResponse {
+    info!("Handling home request");
     crate::person::persons(headers, session).await
 }
 

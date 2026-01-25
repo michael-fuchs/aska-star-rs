@@ -1,3 +1,4 @@
+use tracing::info;
 
 
 //
@@ -123,6 +124,7 @@ pub struct PersonSignals {
 }
 
 pub async fn persons(headers: HeaderMap, session: Session) -> impl IntoResponse {
+    info!("Handling persons request");
     let persons = load_persons(&session).await;
     let persons = persons.into_iter().map(|p| p.into()).collect();
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
@@ -139,6 +141,7 @@ pub async fn persons(headers: HeaderMap, session: Session) -> impl IntoResponse 
 }
 
 async fn person_edit(Path(id): Path<String>, session: Session) -> impl IntoResponse {
+    info!(id = %id, "Handling person_edit request");
     println!("person_edit: id={}", id);
     let persons = load_persons(&session).await;
 
@@ -158,6 +161,7 @@ async fn person_save(
     session: Session,
     ReadSignals(name_signals): ReadSignals<PersonSignals>,
 ) -> impl IntoResponse {
+    info!(id = %id, "Handling person_save request");
     println!("person_save: id={}", id);
 
     // Load persons from session
@@ -200,6 +204,7 @@ async fn person_cancel(
     Path(id): Path<String>,
     session: Session,
 ) -> impl IntoResponse {
+    info!(id = %id, "Handling person_cancel request");
     println!("person_cancel: id={}", id);
 
     let persons = load_persons(&session).await;
@@ -215,6 +220,7 @@ async fn person_cancel(
 // -- Add new person flow --
 
 async fn person_add(session: Session) -> impl IntoResponse {
+    info!("Handling person_add request");
     // Load current persons or defaults
     let persons = load_persons(&session).await;
     let persons = persons.into_iter().map(|p| p.into()).collect();

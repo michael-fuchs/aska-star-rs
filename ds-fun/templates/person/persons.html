@@ -1,7 +1,7 @@
 <div id="content">
     <h2>Persons</h2>
     <div style="margin: 8px 0 12px 0;">
-        <button class="btn" data-on-click="@get('/person/add')">Add</button>
+        <button class="btn" data-on:click="@get('/person/add')">Add</button>
     </div>
     <div class="persons-grid">
         {% for person in persons %}
