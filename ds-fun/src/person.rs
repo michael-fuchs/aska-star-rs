@@ -9,60 +9,16 @@ use askama::Template;
 use axum::response::IntoResponse;
 use axum::Router;
 use axum::routing::{get, patch};
-use axum::extract::Path;
+use axum::extract::{Path, State};
 use datastar::axum::ReadSignals;
-use serde::{Deserialize, Serialize};
-use tower_sessions::Session;
+use serde::Deserialize;
 use axum::http::HeaderMap;
-use crate::{AppState, TAB_SIGNAL, HomeTemplate, Tab, is_datastar};
-use crate::person_details;
+use crate::{AppState, TAB_SIGNAL, HomeTemplate, Tab, is_datastar, PersonData};
+use crate::{person_details, repo};
 use ds_askama::attributes::DatastarTemplate;
 use ds_askama::sse::{SseEvent, sse_stream_events};
 use uuid::Uuid;
 
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct Persons {
-    pub persons: Vec<PersonData>,
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct PersonData {
-    #[serde(default)]
-    pub id: String,
-    pub firstname: String,
-    pub lastname: String,
-}
-
-impl PersonData {
-    pub fn new(firstname: String, lastname: String) -> Self {
-        Self { id: Uuid::new_v4().to_string(), firstname, lastname }
-    }
-}
-
-pub fn some_persons() -> Vec<PersonData> {
-    vec!(PersonData::new("John".to_string(), "Doe".to_string()),
-         PersonData::new("Kurt".to_string(), "Eller".to_string()))
-}
-
-//
-// Helper functions: session access and person lookup
-//
-
-async fn load_persons(session: &Session) -> Vec<PersonData> {
-    session
-        .get::<Vec<PersonData>>("persons")
-        .await
-        .unwrap_or(Some(some_persons()))
-        .unwrap_or_else(|| some_persons())
-}
-
-fn find_person<'a>(persons: &'a Vec<PersonData>, id: &str) -> Option<&'a PersonData> {
-    persons.iter().find(|p| p.id == id)
-}
-
-fn find_person_mut<'a>(persons: &'a mut Vec<PersonData>, id: &str) -> Option<&'a mut PersonData> {
-    persons.iter_mut().find(|p| p.id == id)
-}
 
 //
 // Templates
@@ -123,9 +79,9 @@ pub struct PersonSignals {
     pub lastname: String,
 }
 
-pub async fn persons(headers: HeaderMap, session: Session) -> impl IntoResponse {
+pub async fn persons(headers: HeaderMap, State(state): State<AppState>) -> impl IntoResponse {
     info!("Handling persons request");
-    let persons = load_persons(&session).await;
+    let persons = state.persons.read().unwrap().clone();
     let persons = persons.into_iter().map(|p| p.into()).collect();
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
 
@@ -140,57 +96,53 @@ pub async fn persons(headers: HeaderMap, session: Session) -> impl IntoResponse 
     }
 }
 
-async fn person_edit(Path(id): Path<String>, session: Session) -> impl IntoResponse {
+async fn person_edit(Path(id): Path<String>, State(state): State<AppState>) -> impl IntoResponse {
     info!(id = %id, "Handling person_edit request");
-    println!("person_edit: id={}", id);
-    let persons = load_persons(&session).await;
+    let persons = state.persons.read().unwrap();
 
-    // Always re-render the full list; optionally indicate which id is being edited
-    let editing = if find_person(&persons, &id).is_some() { Some(id) } else { None };
-    let persons = persons.into_iter().map(|p| p.into()).collect();
-    let template = PersonsTemplate { persons, new_person: None, edit_person_id: editing };
-    let events = vec!(
-        SseEvent::element("content".to_string(), template.render().unwrap()),
-        SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
-    );
+    let events = match persons.iter().find(|p| p.id.eq(&id)) {
+        Some(person_details) => {
+            let template = PersonEditTemplate { id: id.clone(), person_data: person_details.clone() };
+            vec!(
+                SseEvent::element(template.id.clone(), template.render().unwrap()),
+                SseEvent::signal(TAB_SIGNAL.signal(crate::Tab::Persons))
+            )
+        },
+        None => {
+            vec!(
+                SseEvent::signal(crate::ERROR_SIGNAL.signal("Not found"))
+            )
+        }
+    };
     sse_stream_events(events)
 }
 
 async fn person_save(
     Path(id): Path<String>,
-    session: Session,
+    State(state): State<AppState>,
     ReadSignals(name_signals): ReadSignals<PersonSignals>,
 ) -> impl IntoResponse {
     info!(id = %id, "Handling person_save request");
     println!("person_save: id={}", id);
 
-    // Load persons from session
-    let mut persons = load_persons(&session).await;
-
-    // Take ownership of submitted values once
     let firstname = name_signals.firstname;
     let lastname = name_signals.lastname;
 
-    // Find and update the matching person (avoid borrow conflicts by limiting scope)
+    let mut persons = state.persons.write().unwrap();
+
     let mut updated = false;
-    if let Some(p) = find_person_mut(&mut persons, &id) {
-        // Clone into the existing record so we can still use owned values for create path if needed
+    if let Some(p) = repo::find_person_mut(&mut persons, &id) {
         p.firstname = firstname.clone();
         p.lastname = lastname.clone();
         updated = true;
     }
 
     if !updated {
-        // Treat as create: push a new person with the given id
         let new_person = PersonData { id: id.clone(), firstname, lastname };
         persons.push(new_person);
     }
 
-    // Persist updated list (both edit and create cases)
-    session.insert("persons", &persons).await.unwrap();
-
-    // Re-render full list
-    let persons = persons.into_iter().map(|p| p.into()).collect();
+    let persons = persons.clone().into_iter().map(|p| p.into()).collect();
 
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
     let events = vec!(
@@ -202,12 +154,12 @@ async fn person_save(
 
 async fn person_cancel(
     Path(id): Path<String>,
-    session: Session,
+    State(state): State<AppState>,
 ) -> impl IntoResponse {
     info!(id = %id, "Handling person_cancel request");
     println!("person_cancel: id={}", id);
 
-    let persons = load_persons(&session).await;
+    let persons = state.persons.read().unwrap().clone();
     let persons = persons.into_iter().map(|p| p.into()).collect();
     let template = PersonsTemplate { persons, new_person: None, edit_person_id: None };
     let events = vec!(
@@ -219,10 +171,10 @@ async fn person_cancel(
 
 // -- Add new person flow --
 
-async fn person_add(session: Session) -> impl IntoResponse {
+async fn person_add(State(state): State<AppState>) -> impl IntoResponse {
     info!("Handling person_add request");
     // Load current persons or defaults
-    let persons = load_persons(&session).await;
+    let persons = state.persons.read().unwrap().clone();
     let persons = persons.into_iter().map(|p| p.into()).collect();
 
     // Create a placeholder new person with a fresh UUID and empty names

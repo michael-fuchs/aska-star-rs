@@ -3,6 +3,7 @@ mod images;
 mod person;
 mod hal;
 mod person_details;
+mod repo;
 
 use axum::{
     http::HeaderMap,
@@ -14,11 +15,14 @@ use ds_askama::signals::SignalDef;
 use serde::{Deserialize, Serialize};
 use std::fmt::Display;
 use tower_http::services::ServeDir;
-use tower_sessions::{MemoryStore, Session, SessionManagerLayer};
+use tower_sessions::{MemoryStore, SessionManagerLayer};
 use askama::Template;
 use ds_askama::attributes::DatastarTemplate;
 
 use crate::images::image_tab;
+
+use std::sync::{Arc, RwLock};
+use crate::repo::PersonData;
 
 #[tokio::main]
 async fn main() {
@@ -29,7 +33,9 @@ async fn main() {
         )
         .init();
 
-    let state = AppState {};
+    let state = AppState {
+        persons: Arc::new(RwLock::new(repo::some_persons())),
+    };
 
     // Simple in-memory session store for demo purposes.
     // In production, choose a persistent store and a stable signing key.
@@ -58,7 +64,9 @@ async fn main() {
 }
 
 #[derive(Clone)]
-pub struct AppState {}
+pub struct AppState {
+    pub persons: Arc<RwLock<Vec<PersonData>>>,
+}
 
 #[derive(Debug, Deserialize, Serialize, Clone, Copy, PartialEq)]
 pub enum Tab {
@@ -73,6 +81,7 @@ impl Display for Tab {
 }
 
 pub const TAB_SIGNAL: SignalDef = SignalDef::new("tab");
+pub const ERROR_SIGNAL: SignalDef = SignalDef::new("error");
 
 #[derive(Template)]
 #[template(path = "home.html")]
@@ -100,8 +109,8 @@ pub fn is_datastar(headers: &HeaderMap) -> bool {
     headers.contains_key("datastar-request")
 }
 
-async fn home(headers: HeaderMap, session: Session) -> impl IntoResponse {
+async fn home(headers: HeaderMap, state: axum::extract::State<AppState>) -> impl IntoResponse {
     info!("Handling home request");
-    crate::person::persons(headers, session).await
+    crate::person::persons(headers, state).await
 }
 
