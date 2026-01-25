@@ -23,6 +23,7 @@ use crate::images::image_tab;
 
 use std::sync::{Arc, RwLock};
 use crate::repo::PersonData;
+use crate::images::StoredImage;
 
 #[tokio::main]
 async fn main() {
@@ -35,6 +36,7 @@ async fn main() {
 
     let state = AppState {
         persons: Arc::new(RwLock::new(repo::some_persons())),
+        last_image: Arc::new(RwLock::new(None)),
     };
 
     // Simple in-memory session store for demo purposes.
@@ -66,6 +68,7 @@ async fn main() {
 #[derive(Clone)]
 pub struct AppState {
     pub persons: Arc<RwLock<Vec<PersonData>>>,
+    pub last_image: Arc<RwLock<Option<StoredImage>>>,
 }
 
 
