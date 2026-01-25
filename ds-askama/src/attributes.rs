@@ -10,8 +10,6 @@ pub trait DatastarTemplate {
         format!("data-signals:{}='{}'", signal_def.name, value)
     }
     fn data_class(&self, css_class: &str, bool_expression: &str) -> String {
-        let attr = format!("data-class:{}=\"{}\"", css_class, bool_expression);
-        println!("{}", attr);
-        attr
+        format!("data-class:{}=\"{}\"", css_class, bool_expression)
     }
 }

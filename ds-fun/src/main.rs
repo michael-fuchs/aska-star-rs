@@ -52,7 +52,7 @@ async fn main() {
         .await
         .unwrap_or_else(|e| panic!("failed to bind {}: {}", bind_addr, e));
 
-    println!("Listening on http://{}", listener.local_addr().unwrap());
+    info!("Listening on http://{}", listener.local_addr().unwrap());
 
     axum::serve(listener, app).await.unwrap();
 }

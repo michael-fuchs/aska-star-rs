@@ -15,9 +15,9 @@
         <h1>Datastar with Rust, Axum-SDK and Askama</h1>
     </div>
     <nav id="nav">
-        <a href="/person/persons" {{ self.data_class("active", "$tab === 'Persons'") | safe }} data-on:click="@get('/person/persons')">Persons</a>
-        <a href="/images" {{ self.data_class("active", "$tab === 'Image'") | safe }}  data-on:click="@get('/images')">Image</a>
-        <a href="/hal" {{ self.data_class("active", "$tab === 'HAL'") | safe }}  data-on:click="@get('/hal')">HAL</a>
+        <a {{ self.data_class("active", "$tab === 'Persons'") | safe }} data-on:click="@get('/person/persons')">Persons</a>
+        <a {{ self.data_class("active", "$tab === 'Image'") | safe }}  data-on:click="@get('/images')">Image</a>
+        <a {{ self.data_class("active", "$tab === 'HAL'") | safe }}  data-on:click="@get('/hal')">HAL</a>
     </nav>
     <main>
         <div id="content">

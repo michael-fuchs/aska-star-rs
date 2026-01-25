@@ -25,7 +25,7 @@ impl SseEvent {
 impl From<SseEvent> for Event {
     fn from(sse_event: SseEvent) -> Self {
         match sse_event {
-            SseEvent::Signal(name, value) => PatchSignals::new(format!(r#"{{"{name}": {value}}}"#)).write_as_axum_sse_event(),
+            SseEvent::Signal(name, value) => PatchSignals::new(format!(r#"{{"{name}": "{value}"}}"#)).write_as_axum_sse_event(),
             SseEvent::Element(id, response) => PatchElements::new(response).id(id).write_as_axum_sse_event(),
         }
     }

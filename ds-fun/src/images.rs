@@ -34,10 +34,15 @@ pub async fn image_tab(headers: HeaderMap, _session: Session) -> impl IntoRespon
 }
 
 #[derive(Deserialize, Clone, Debug)]
+pub struct ImageSignal {
+    pub contents: String,
+    pub name: String,
+    pub mime: String,
+}
+
+#[derive(Deserialize, Clone, Debug)]
 pub struct ImageSignals {
-    pub files: Vec<String>,
-    pub filesMimes: Vec<String>,
-    pub filesNames: Vec<String>,
+    pub files: Vec<ImageSignal>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -134,25 +139,12 @@ fn parse_data_url(s: &str) -> Option<(String, Vec<u8>)> {
 }
 
 fn decode_file(sig: &ImageSignals) -> Vec<StoredImage> {
-    // The three vectors are expected to have the same length.
-    // We iterate over `files` and pull the corresponding mime and name by index.
     let mut out = Vec::new();
 
-    for i in 0..sig.files.len() {
-        let data = &sig.files[i];
-        let fallback_name = "upload.bin".to_string();
-        let fallback_mime = "application/octet-stream".to_string();
-
-        let name = sig
-            .filesNames
-            .get(i)
-            .cloned()
-            .unwrap_or_else(|| fallback_name.clone());
-        let provided_mime = sig
-            .filesMimes
-            .get(i)
-            .cloned()
-            .unwrap_or_else(|| fallback_mime.clone());
+    for signal in &sig.files {
+        let name = signal.name.clone();
+        let provided_mime = signal.mime.clone();
+        let data = &signal.contents;
 
         // Try to parse a data URL first; if that fails, try raw base64.
         let (content_type, bytes) = if let Some((mime, bytes)) = parse_data_url(data) {

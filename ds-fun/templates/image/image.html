@@ -6,8 +6,8 @@
     </label>
     <button
             style="border: 1px solid #ccc; padding: 0.5rem 1rem; cursor: pointer;"
-            data-on-click="$files.length && @post('/images')"
-            data-attr-aria-disabled="`${!$files.length}`"
+            data-on:click="$files.length && @post('/images')"
+            data-attr:aria-disabled="`${!$files.length}`"
     >
         Submit
     </button>
