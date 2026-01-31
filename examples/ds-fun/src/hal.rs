@@ -3,7 +3,7 @@ use crate::home::{TAB_SIGNAL, Tab};
 use askama::Template;
 use axum::response::IntoResponse;
 use axum::http::HeaderMap;
-use ds_askama::sse::{sse_stream_events, SseEvent};
+use aska_star_rs::sse::{sse_stream_events, SseEvent};
 use tower_sessions::Session;
 
 
@@ -11,7 +11,7 @@ use tower_sessions::Session;
 #[template(path = "hal.html")]
 struct HalTemplate {  }
 
-impl ds_askama::attributes::DatastarTemplate for HalTemplate {}
+impl aska_star_rs::attributes::DatastarTemplate for HalTemplate {}
 
 pub(crate) async fn hal(headers: HeaderMap, _session: Session) -> impl IntoResponse {
     info!("Handling hal request");

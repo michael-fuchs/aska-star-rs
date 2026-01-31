@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial release of ds-askama library
+- Initial release of aska-star-rs library
 - Signal definitions and handling (`Signal`, `SignalDef`, `SignalValue`)
 - `DatastarTemplate` trait with helper methods
 - SSE (Server-Sent Events) integration

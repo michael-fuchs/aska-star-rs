@@ -1,6 +1,6 @@
 # ds-fun Example
 
-A demonstration application showing how to use the ds-askama library.
+A demonstration application showing how to use the aska-star-rs library.
 
 ## Features
 
@@ -59,7 +59,7 @@ The application runs on port 2999 by default. You can change this in `src/main.r
 ## Dependencies
 
 This example uses:
-- ds-askama (the library being demonstrated)
+- aska-star-rs (the library being demonstrated)
 - Axum (web framework)
 - Askama (templating)
 - datastar (frontend framework)

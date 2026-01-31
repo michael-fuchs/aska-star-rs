@@ -14,7 +14,7 @@ use crate::signals::{Signal, SignalDef};
 /// # Example
 ///
 /// ```rust
-/// use ds_askama::attributes::DatastarTemplate;
+/// use aska_star_rs::attributes::DatastarTemplate;
 /// use askama::Template;
 ///
 /// #[derive(Template)]
@@ -47,8 +47,8 @@ pub trait DatastarTemplate {
     /// # Example
     ///
     /// ```rust
-    /// use ds_askama::signals::Signal;
-    /// use ds_askama::attributes::DatastarTemplate;
+    /// use aska_star_rs::signals::Signal;
+    /// use aska_star_rs::attributes::DatastarTemplate;
     ///
     /// let signal = Signal::new("tab", "home");
     /// let attr = template.data_signals(&signal);
@@ -72,8 +72,8 @@ pub trait DatastarTemplate {
     /// # Example
     ///
     /// ```rust
-    /// use ds_askama::signals::SignalDef;
-    /// use ds_askama::attributes::DatastarTemplate;
+    /// use aska_star_rs::signals::SignalDef;
+    /// use aska_star_rs::attributes::DatastarTemplate;
     ///
     /// let tab_signal = SignalDef::new("tab");
     /// let attr = template.data_signal_val(&tab_signal, "home");

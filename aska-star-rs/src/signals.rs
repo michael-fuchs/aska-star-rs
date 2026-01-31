@@ -28,7 +28,7 @@ impl <T: Display> Display for SignalValue<T> {
 /// # Example
 ///
 /// ```rust
-/// use ds_askama::signals::SignalDef;
+/// use aska_star_rs::signals::SignalDef;
 ///
 /// let tab_signal = SignalDef::new("tab");
 /// let signal = tab_signal.signal("home");
@@ -64,7 +64,7 @@ impl SignalDef {
     /// # Example
     ///
     /// ```rust
-    /// use ds_askama::signals::SignalDef;
+    /// use aska_star_rs::signals::SignalDef;
     ///
     /// let tab_signal = SignalDef::new("tab");
     /// let signal = tab_signal.signal("home");
@@ -91,7 +91,7 @@ impl Display for SignalDef {
 /// # Example
 ///
 /// ```rust
-/// use ds_askama::signals::Signal;
+/// use aska_star_rs::signals::Signal;
 ///
 /// let signal = Signal::new("tab", "home");
 /// ```

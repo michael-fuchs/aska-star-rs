@@ -17,8 +17,8 @@ use crate::{AppState, PersonData, home::{
     TAB_SIGNAL, Tab,
 }};
 use crate::repo;
-use ds_askama::attributes::DatastarTemplate;
-use ds_askama::sse::{SseEvent, sse_stream_events};
+use aska_star_rs::attributes::DatastarTemplate;
+use aska_star_rs::sse::{SseEvent, sse_stream_events};
 use uuid::Uuid;
 
 

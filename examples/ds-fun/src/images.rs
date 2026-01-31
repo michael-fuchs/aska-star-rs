@@ -5,7 +5,7 @@ use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::IntoResponse;
 use axum::extract::{Multipart, State};
 use serde::{Deserialize, Serialize};
-use ds_askama::sse::{sse_stream_events, SseEvent};
+use aska_star_rs::sse::{sse_stream_events, SseEvent};
 use crate::home::{TAB_SIGNAL, Tab};
 use crate::AppState;
 
@@ -14,7 +14,7 @@ use crate::AppState;
 pub struct ImageTabTemplate {
     pub image: ImageTemplate,
 }
-impl ds_askama::attributes::DatastarTemplate for ImageTabTemplate {}
+impl aska_star_rs::attributes::DatastarTemplate for ImageTabTemplate {}
 
 #[derive(Template)]
 #[template(ext = "html", source = r#"

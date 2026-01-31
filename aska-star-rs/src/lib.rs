@@ -1,4 +1,4 @@
-//! # ds-askama
+//! # aska-star-rs
 //!
 //! Type-safe integration between Askama templates and [datastar.dev](https://datastar.dev) for Axum applications.
 //!
@@ -16,8 +16,8 @@
 //! ## Example
 //!
 //! ```rust
-//! use ds_askama::signals::SignalDef;
-//! use ds_askama::attributes::DatastarTemplate;
+//! use aska_star_rs::signals::SignalDef;
+//! use aska_star_rs::attributes::DatastarTemplate;
 //!
 //! pub const TAB_SIGNAL: SignalDef = SignalDef::new("tab");
 //!

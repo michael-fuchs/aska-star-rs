@@ -19,4 +19,4 @@ tower-sessions = { version = "0.14.0" }
 base64 = "0.22"
 tower-http = { version = "0.6", features = ["fs"] }
 uuid = { version = "1", features = ["v4", "serde"] }
-ds-askama = { path = "../../ds-askama" }
+aska-star-rs = { path = "../../aska-star-rs" }

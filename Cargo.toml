@@ -1,6 +1,6 @@
 [workspace]
 members = [
-    "ds-askama",
+    "aska-star-rs",
     "examples/ds-fun",
 ]
 resolver = "2"
@@ -10,8 +10,8 @@ version = "0.1.0"
 edition = "2024"
 authors = ["Your Name <your.email@example.com>"]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/yourusername/ds-askama"
-homepage = "https://github.com/yourusername/ds-askama"
-documentation = "https://docs.rs/ds-askama"
+repository = "https://github.com/yourusername/aska-star-rs"
+homepage = "https://github.com/yourusername/aska-star-rs"
+documentation = "https://docs.rs/aska-star-rs"
 keywords = ["axum", "askama", "datastar", "web", "frontend"]
 categories = ["web-programming", "template-engine"]

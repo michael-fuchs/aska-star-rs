@@ -11,13 +11,13 @@ use axum::{
     routing::{get, post},
     Router,
 };
-use ds_askama::signals::SignalDef;
+use aska_star_rs::signals::SignalDef;
 use serde::{Deserialize, Serialize};
 use std::fmt::Display;
 use tower_http::services::ServeDir;
 use tower_sessions::{MemoryStore, SessionManagerLayer};
 use askama::Template;
-use ds_askama::attributes::DatastarTemplate;
+use aska_star_rs::attributes::DatastarTemplate;
 
 use crate::images::image_tab;
 

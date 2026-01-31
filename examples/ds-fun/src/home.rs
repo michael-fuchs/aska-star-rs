@@ -4,8 +4,8 @@ use axum::http::HeaderMap;
 use axum::response::IntoResponse;
 use serde::{Deserialize, Serialize};
 use tracing::info;
-use ds_askama::attributes::DatastarTemplate;
-use ds_askama::signals::SignalDef;
+use aska_star_rs::attributes::DatastarTemplate;
+use aska_star_rs::signals::SignalDef;
 
 #[derive(Debug, Deserialize, Serialize, Clone, Copy, PartialEq)]
 pub enum Tab {

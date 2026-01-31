@@ -1,4 +1,4 @@
-# ds-askama
+# aska-star-rs
 
 Type-safe integration between Askama templates and [datastar.dev](https://datastar.dev) for Axum applications.
 
@@ -19,7 +19,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-ds-askama = "0.1"
+aska-star-rs = "0.1"
 ```
 
 ## Quick Start
@@ -27,7 +27,7 @@ ds-askama = "0.1"
 ### 1. Define Signals
 
 ```rust
-use ds_askama::signals::SignalDef;
+use aska_star_rs::signals::SignalDef;
 
 pub const TAB_SIGNAL: SignalDef = SignalDef::new("tab");
 pub const ERROR_SIGNAL: SignalDef = SignalDef::new("error");
@@ -36,7 +36,7 @@ pub const ERROR_SIGNAL: SignalDef = SignalDef::new("error");
 ### 2. Implement DatastarTemplate
 
 ```rust
-use ds_askama::attributes::DatastarTemplate;
+use aska_star_rs::attributes::DatastarTemplate;
 use askama::Template;
 
 #[derive(Template)]
@@ -63,8 +63,8 @@ impl DatastarTemplate for MyTemplate {}
 ### 4. Create SSE Responses
 
 ```rust
-use ds_askama::sse::{SseEvent, sse_stream_events};
-use ds_askama::signals::SignalDef;
+use aska_star_rs::sse::{SseEvent, sse_stream_events};
+use aska_star_rs::signals::SignalDef;
 
 pub const TAB_SIGNAL: SignalDef = SignalDef::new("tab");
 
@@ -110,4 +110,4 @@ Contributions are welcome! Please open an issue or submit a pull request on GitH
 
 ## Support
 
-For questions and discussions, please open an issue on the [GitHub repository](https://github.com/yourusername/ds-askama).
+For questions and discussions, please open an issue on the [GitHub repository](https://github.com/yourusername/aska-star-rs).
