@@ -51,7 +51,7 @@ async fn main() {
         .route("/images", post(images::images))
         .route("/image", get(images::image))
         .route("/hal", get(hal::hal))
-        .nest_service("/static", ServeDir::new("static"))
+        .nest_service("/static", ServeDir::new("examples/ds-fun/static"))
         .layer(session_layer)
         .with_state(state.clone());
 
